@@ -2,7 +2,14 @@
 
 import pandas as pd
 
-df = pd.read_csv("sales.csv")
+try:
+    df = pd.read_csv("sales.csv")
+except FileNotFoundError:
+    print("Error: sales.csv file not found.")
+    exit(1)
+except Exception as e:
+    print(f"Error reading CSV file: {e}")
+    exit(1)
 
 df["Sales"] = df["Quantity"] * df["Price"]
 
@@ -18,17 +25,17 @@ region_sales = df.groupby("Region")["Sales"].sum()
 
 orders_above_200 = df[df["Sales"] > 200]
 
-print("Total Sales:")
-print(total_sales)
+print(f"Total Sales: ${total_sales:.2f}")
 
 print("\nTotal Sales by Category:")
-print(category_sales)
+for category, sales in category_sales.items():
+    print(f"{category}: ${sales:.2f}")
 
-print("\nTop-Selling Product:")
-print(top_product, "-", top_product_sales)
+print(f"\nTop-Selling Product: {top_product} - ${top_product_sales:.2f}")
 
 print("\nRegion-wise Sales Distribution:")
-print(region_sales)
+for region, sales in region_sales.items():
+    print(f"{region}: ${sales:.2f}")
 
 print("\nOrders where sales > $200:")
-print(orders_above_200)
+print(orders_above_200.to_string(index=False))
